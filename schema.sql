@@ -3,12 +3,14 @@
 
 CREATE EXTENSION IF NOT EXISTS postgis;
 
--- 1. Cuentas que ingresan al panel administrativo.
+-- 1. Cuentas de usuarios (tutores de mascotas y administradores).
 CREATE TABLE IF NOT EXISTS usuarios (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     nombre VARCHAR(120) NOT NULL,
     email VARCHAR(254) NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
+    rol VARCHAR(20) NOT NULL DEFAULT 'usuario',
+    telefono VARCHAR(40),
     activo BOOLEAN NOT NULL DEFAULT TRUE,
     creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     actualizado_en TIMESTAMPTZ NOT NULL DEFAULT NOW()

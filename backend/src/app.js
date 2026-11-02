@@ -5,6 +5,7 @@ require("dotenv").config();
 
 const app = express();
 const veterinariasRoutes = require("./routes/veterinarias.routes");
+const authRoutes = require("./routes/auth.routes");
 const {
   obtenerEspecialidades,
   obtenerServicios,
@@ -14,6 +15,7 @@ app.use(cors());
 app.use(express.json());
 
 // Endpoints principales
+app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/veterinarias", veterinariasRoutes);
 app.get("/api/v1/especialidades", obtenerEspecialidades);
 app.get("/api/v1/servicios", obtenerServicios);

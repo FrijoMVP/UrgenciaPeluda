@@ -59,9 +59,17 @@ FROM veterinarias WHERE slug = 'centro-veterinario-del-norte'
 ON CONFLICT (veterinaria_id) DO UPDATE SET estado = EXCLUDED.estado, notas = EXCLUDED.notas;
 
 INSERT INTO guardias (veterinaria_id, estado, notas, actualizado_en)
-SELECT id, 'activa', 'Guardia nocturna activa.', NOW()
+SELECT id, 'activa', 'Guardia nocturna activa con internación.', NOW()
 FROM veterinarias WHERE slug = 'veterinaria-de-prueba'
 ON CONFLICT (veterinaria_id) DO UPDATE SET estado = EXCLUDED.estado, notas = EXCLUDED.notas;
+
+UPDATE veterinarias
+SET nombre = 'Veterinaria Panda 24h',
+    descripcion = 'Centro de urgencias clínicas, internación y diagnóstico por imágenes las 24 horas.',
+    telefono = '+543704491122',
+    direccion = 'Av. González Lelong 850',
+    ubicacion = ST_SetSRID(ST_MakePoint(-58.1835, -26.1785), 4326)::geography
+WHERE slug = 'veterinaria-de-prueba';
 
 -- Especialidades por veterinaria
 -- Hospital Vet Central: Clínica General (1), Traumatología (2), Cardiología (4)
@@ -106,4 +114,20 @@ SELECT v.id, s.id, TRUE
 FROM veterinarias v, servicios s
 WHERE v.slug = 'centro-veterinario-del-norte' AND s.nombre IN ('Vacunación', 'Análisis clínicos')
 ON CONFLICT DO NOTHING;
+
+-- Usuario de prueba para tutores de mascotas (Password: 123456)
+INSERT INTO usuarios (nombre, email, password_hash, rol, telefono, activo)
+VALUES (
+    'Juan Sola',
+    'juan.sola@email.com',
+    '$2b$10$OM6EgNd/EWDIH2WeqJrTfOlWKnDuTsAvNOu9OuMTJ8ExmitBG7NJ6',
+    'usuario',
+    '+543704123456',
+    TRUE
+)
+ON CONFLICT (email) DO UPDATE
+SET password_hash = EXCLUDED.password_hash,
+    rol = EXCLUDED.rol,
+    telefono = EXCLUDED.telefono;
+
 

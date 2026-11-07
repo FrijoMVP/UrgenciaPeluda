@@ -1,4 +1,6 @@
 -- Seeds para veterinarias de prueba en Formosa
+SET client_encoding = 'UTF8';
+
 INSERT INTO veterinarias (nombre, slug, descripcion, telefono, email_contacto, direccion, localidad, provincia, ubicacion, activa, verificada)
 VALUES 
 (
@@ -40,7 +42,12 @@ VALUES
     TRUE,
     TRUE
 )
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (slug) DO UPDATE
+SET nombre = EXCLUDED.nombre,
+    descripcion = EXCLUDED.descripcion,
+    telefono = EXCLUDED.telefono,
+    direccion = EXCLUDED.direccion,
+    ubicacion = EXCLUDED.ubicacion;
 
 -- Guardias vigentes
 INSERT INTO guardias (veterinaria_id, estado, notas, actualizado_en)

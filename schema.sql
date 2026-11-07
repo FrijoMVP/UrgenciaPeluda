@@ -1,5 +1,6 @@
 -- Veterinaria Vergara - esquema inicial PostgreSQL + PostGIS
 -- Ejecutar sobre la base de datos `veterinaria`.
+SET client_encoding = 'UTF8';
 
 CREATE EXTENSION IF NOT EXISTS postgis;
 

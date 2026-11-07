@@ -122,8 +122,23 @@ const obtenerVeterinarias = async (req, res) => {
 
     if (q && q.trim() !== "") {
       valores.push(`%${q.trim()}%`);
+      const paramIdx = `$${valores.length}`;
       condiciones.push(`
-        (v.nombre ILIKE $${valores.length} OR v.direccion ILIKE $${valores.length} OR v.descripcion ILIKE $${valores.length})
+        (
+          v.nombre ILIKE ${paramIdx}
+          OR v.direccion ILIKE ${paramIdx}
+          OR v.descripcion ILIKE ${paramIdx}
+          OR EXISTS (
+            SELECT 1 FROM veterinaria_especialidades ve
+            JOIN especialidades e ON e.id = ve.especialidad_id
+            WHERE ve.veterinaria_id = v.id AND e.nombre ILIKE ${paramIdx}
+          )
+          OR EXISTS (
+            SELECT 1 FROM veterinaria_servicios vs
+            JOIN servicios s ON s.id = vs.servicio_id
+            WHERE vs.veterinaria_id = v.id AND vs.disponible = TRUE AND s.nombre ILIKE ${paramIdx}
+          )
+        )
       `);
     }
 

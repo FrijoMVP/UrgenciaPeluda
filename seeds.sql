@@ -101,18 +101,27 @@ WHERE v.slug = 'centro-veterinario-del-norte' AND e.nombre IN ('Clínica general
 ON CONFLICT DO NOTHING;
 
 -- Servicios por veterinaria
--- Hospital Vet Central: Guardia 24 horas, Quirófano, Radiografía, Internación, Ambulancia veterinaria
+INSERT INTO servicios (nombre) VALUES ('Atención a domicilio') ON CONFLICT (nombre) DO NOTHING;
+
+-- Hospital Vet Central: Guardia 24 horas, Quirófano, Radiografía, Internación, Ambulancia veterinaria, Atención a domicilio
 INSERT INTO veterinaria_servicios (veterinaria_id, servicio_id, disponible)
 SELECT v.id, s.id, TRUE
 FROM veterinarias v, servicios s
-WHERE v.slug = 'hospital-veterinario-central' AND s.nombre IN ('Guardia 24 horas', 'Quirófano', 'Radiografía', 'Internación', 'Ambulancia veterinaria')
+WHERE v.slug = 'hospital-veterinario-central' AND s.nombre IN ('Guardia 24 horas', 'Quirófano', 'Radiografía', 'Internación', 'Ambulancia veterinaria', 'Atención a domicilio')
 ON CONFLICT DO NOTHING;
 
--- Vet San Martín: Guardia 24 horas, Quirófano, Ecografía, Laboratorio
+-- Vet San Martín: Guardia 24 horas, Quirófano, Ecografía, Laboratorio, Atención a domicilio
 INSERT INTO veterinaria_servicios (veterinaria_id, servicio_id, disponible)
 SELECT v.id, s.id, TRUE
 FROM veterinarias v, servicios s
-WHERE v.slug = 'clinica-veterinaria-san-martin' AND s.nombre IN ('Guardia 24 horas', 'Quirófano', 'Ecografía', 'Laboratorio')
+WHERE v.slug = 'clinica-veterinaria-san-martin' AND s.nombre IN ('Guardia 24 horas', 'Quirófano', 'Ecografía', 'Laboratorio', 'Atención a domicilio')
+ON CONFLICT DO NOTHING;
+
+-- Vet Panda 24h: Guardia 24 horas, Internación, Ambulancia veterinaria
+INSERT INTO veterinaria_servicios (veterinaria_id, servicio_id, disponible)
+SELECT v.id, s.id, TRUE
+FROM veterinarias v, servicios s
+WHERE v.slug = 'veterinaria-de-prueba' AND s.nombre IN ('Guardia 24 horas', 'Internación', 'Ambulancia veterinaria')
 ON CONFLICT DO NOTHING;
 
 -- Centro Vet del Norte: Vacunación, Análisis clínicos

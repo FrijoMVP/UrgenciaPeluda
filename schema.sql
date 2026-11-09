@@ -134,7 +134,7 @@ ON CONFLICT (nombre) DO NOTHING;
 INSERT INTO servicios (nombre) VALUES
     ('Guardia 24 horas'), ('Radiografía'), ('Ecografía'), ('Laboratorio'),
     ('Quirófano'), ('Internación'), ('Odontología'), ('Vacunación'),
-    ('Análisis clínicos'), ('Ambulancia veterinaria')
+    ('Análisis clínicos'), ('Ambulancia veterinaria'), ('Atención a domicilio')
 ON CONFLICT (nombre) DO NOTHING;
 
 INSERT INTO veterinarias (

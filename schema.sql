@@ -30,6 +30,7 @@ CREATE TABLE IF NOT EXISTS veterinarias (
     localidad VARCHAR(120) NOT NULL,
     provincia VARCHAR(120) NOT NULL,
     codigo_postal VARCHAR(20),
+    precio_consulta NUMERIC(10, 2) DEFAULT 15000,
     ubicacion GEOGRAPHY(POINT, 4326) NOT NULL,
     activa BOOLEAN NOT NULL DEFAULT TRUE,
     verificada BOOLEAN NOT NULL DEFAULT FALSE,
@@ -124,6 +125,24 @@ CREATE TABLE IF NOT EXISTS historial_guardias (
     cambiado_por BIGINT REFERENCES usuarios(id) ON DELETE SET NULL
 );
 CREATE INDEX IF NOT EXISTS idx_historial_guardias_vet_fecha ON historial_guardias (veterinaria_id, cambiado_en DESC);
+
+-- 8b. Comercios afines en el mapa (Pet Shops / Venta de comida y Farmacias veterinarias).
+CREATE TABLE IF NOT EXISTS comercios (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    nombre VARCHAR(160) NOT NULL,
+    categoria VARCHAR(30) NOT NULL CHECK (categoria IN ('comida', 'medicamentos')),
+    direccion VARCHAR(220) NOT NULL,
+    localidad VARCHAR(120) NOT NULL DEFAULT 'Formosa',
+    horario VARCHAR(160) NOT NULL DEFAULT 'Lun a Sáb de 8:00 a 20:00 h',
+    telefono VARCHAR(40) NOT NULL,
+    descripcion TEXT,
+    ubicacion GEOGRAPHY(POINT, 4326) NOT NULL,
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
+    creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    actualizado_en TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_comercios_ubicacion ON comercios USING GIST (ubicacion);
+CREATE INDEX IF NOT EXISTS idx_comercios_categoria ON comercios (categoria) WHERE activo = TRUE;
 
 -- 9. Datos iniciales de catálogos: pueden ampliarse desde el backend.
 INSERT INTO especialidades (nombre) VALUES

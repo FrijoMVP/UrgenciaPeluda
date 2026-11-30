@@ -1,7 +1,9 @@
 -- Seeds para veterinarias de prueba en Formosa
 SET client_encoding = 'UTF8';
 
-INSERT INTO veterinarias (nombre, slug, descripcion, telefono, email_contacto, direccion, localidad, provincia, ubicacion, activa, verificada)
+ALTER TABLE veterinarias ADD COLUMN IF NOT EXISTS precio_consulta NUMERIC(10, 2) DEFAULT 15000;
+
+INSERT INTO veterinarias (nombre, slug, descripcion, telefono, email_contacto, direccion, localidad, provincia, precio_consulta, ubicacion, activa, verificada)
 VALUES 
 (
     'Hospital Veterinario Central',
@@ -12,6 +14,7 @@ VALUES
     'Av. 25 de Mayo 450',
     'Formosa',
     'Formosa',
+    18000,
     ST_SetSRID(ST_MakePoint(-58.1750, -26.1820), 4326)::geography,
     TRUE,
     TRUE
@@ -25,6 +28,7 @@ VALUES
     'Av. Gutnisky 2100',
     'Formosa',
     'Formosa',
+    16500,
     ST_SetSRID(ST_MakePoint(-58.1920, -26.1950), 4326)::geography,
     TRUE,
     TRUE
@@ -38,6 +42,7 @@ VALUES
     'Av. Italia 1250',
     'Formosa',
     'Formosa',
+    12500,
     ST_SetSRID(ST_MakePoint(-58.1690, -26.1710), 4326)::geography,
     TRUE,
     TRUE
@@ -47,6 +52,7 @@ SET nombre = EXCLUDED.nombre,
     descripcion = EXCLUDED.descripcion,
     telefono = EXCLUDED.telefono,
     direccion = EXCLUDED.direccion,
+    precio_consulta = EXCLUDED.precio_consulta,
     ubicacion = EXCLUDED.ubicacion;
 
 -- Guardias vigentes
@@ -75,6 +81,7 @@ SET nombre = 'Veterinaria Panda 24h',
     descripcion = 'Centro de urgencias clínicas, internación y diagnóstico por imágenes las 24 horas.',
     telefono = '+543704491122',
     direccion = 'Av. González Lelong 850',
+    precio_consulta = 15000,
     ubicacion = ST_SetSRID(ST_MakePoint(-58.1835, -26.1785), 4326)::geography
 WHERE slug = 'veterinaria-de-prueba';
 
@@ -140,10 +147,62 @@ VALUES (
     'usuario',
     '+543704123456',
     TRUE
+),
+(
+    'Administrador General',
+    'admin@urgenciaspeludas.com',
+    '$2b$10$OM6EgNd/EWDIH2WeqJrTfOlWKnDuTsAvNOu9OuMTJ8ExmitBG7NJ6',
+    'admin',
+    '+543704999999',
+    TRUE
 )
 ON CONFLICT (email) DO UPDATE
 SET password_hash = EXCLUDED.password_hash,
     rol = EXCLUDED.rol,
     telefono = EXCLUDED.telefono;
+
+-- Comercios iniciales (Pet Shop y Farmacia Veterinaria)
+CREATE TABLE IF NOT EXISTS comercios (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    nombre VARCHAR(160) NOT NULL,
+    categoria VARCHAR(30) NOT NULL CHECK (categoria IN ('comida', 'medicamentos')),
+    direccion VARCHAR(220) NOT NULL,
+    localidad VARCHAR(120) NOT NULL DEFAULT 'Formosa',
+    horario VARCHAR(160) NOT NULL DEFAULT 'Lun a Sáb de 8:00 a 20:00 h',
+    telefono VARCHAR(40) NOT NULL,
+    descripcion TEXT,
+    ubicacion GEOGRAPHY(POINT, 4326) NOT NULL,
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
+    creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    actualizado_en TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+INSERT INTO comercios (nombre, categoria, direccion, localidad, horario, telefono, descripcion, ubicacion, activo)
+SELECT
+    'Pet Shop y Forrajería El Peludo',
+    'comida',
+    'Av. 9 de Julio 620',
+    'Formosa',
+    'Lun a Sáb de 8:00 a 21:00 h',
+    '+543704411001',
+    'Venta de alimentos balanceados, dietas medicadas (renal, urinaria, gastrointestinal) y suplementos nutricionales.',
+    ST_SetSRID(ST_MakePoint(-58.1715, -26.1812), 4326)::geography,
+    TRUE
+WHERE NOT EXISTS (SELECT 1 FROM comercios WHERE nombre = 'Pet Shop y Forrajería El Peludo');
+
+INSERT INTO comercios (nombre, categoria, direccion, localidad, horario, telefono, descripcion, ubicacion, activo)
+SELECT
+    'Farmacia Veterinaria Formosa',
+    'medicamentos',
+    'España 480',
+    'Formosa',
+    'Todos los días de 8:00 a 22:00 h',
+    '+543704411002',
+    'Venta de medicamentos veterinarios, antibióticos, analgésicos, descartables e insumos para urgencias.',
+    ST_SetSRID(ST_MakePoint(-58.1742, -26.1868), 4326)::geography,
+    TRUE
+WHERE NOT EXISTS (SELECT 1 FROM comercios WHERE nombre = 'Farmacia Veterinaria Formosa');
+
+
 
 
